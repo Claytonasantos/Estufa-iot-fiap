@@ -235,6 +235,9 @@ estufa-iot-fiap/
 
 ---
 
+## Link Video do YouTube
+https://youtu.be/LderJ7LZZ-g?si=zUztcr6B5um-TYAq
+
 ## 📄 Licença
 
 Projeto acadêmico — FIAP ADS. Uso educacional.
