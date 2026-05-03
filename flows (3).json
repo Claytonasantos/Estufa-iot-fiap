@@ -1,0 +1,614 @@
+[
+    {
+        "id": "6e791164e80cc837",
+        "type": "tab",
+        "label": "Fluxo 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "mqtt-clima",
+        "type": "mqtt in",
+        "z": "6e791164e80cc837",
+        "name": " MQTT estufa/clima",
+        "topic": "estufa/clima",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker-hivemq",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 470,
+        "y": 440,
+        "wires": [
+            [
+                "parse-clima"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt-solo",
+        "type": "mqtt in",
+        "z": "6e791164e80cc837",
+        "name": " MQTT estufa/solo",
+        "topic": "estufa/solo",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker-hivemq",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 490,
+        "y": 340,
+        "wires": [
+            [
+                "parse-solo"
+            ]
+        ]
+    },
+    {
+        "id": "parse-clima",
+        "type": "function",
+        "z": "6e791164e80cc837",
+        "name": " Extrai Temperatura e Umidade",
+        "func": "const dados = msg.payload;\n\nif (dados.temperatura === undefined || dados.umidade_ar === undefined) {\n    node.warn('Payload inválido: ' + JSON.stringify(dados));\n    return null;\n}\n\nmsg.temperatura = dados.temperatura;\nmsg.umidade_ar  = dados.umidade_ar;\nmsg.timestamp   = new Date().toISOString();\nmsg.payload     = dados.temperatura;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 520,
+        "wires": [
+            [
+                "gauge-temp",
+                "gauge-umidade-ar",
+                "chart-temp",
+                "alerta-temp",
+                "insert-mysql"
+            ]
+        ]
+    },
+    {
+        "id": "parse-solo",
+        "type": "function",
+        "z": "6e791164e80cc837",
+        "name": " Extrai Umidade do Solo",
+        "func": "const dados = msg.payload;\n\nif (dados.umidade_solo === undefined) {\n    node.warn('Payload inválido: ' + JSON.stringify(dados));\n    return null;\n}\n\nmsg.umidade_solo = dados.umidade_solo;\nmsg.timestamp = new Date().toISOString();\nmsg.payload = dados.umidade_solo;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 770,
+        "y": 400,
+        "wires": [
+            [
+                "gauge-solo",
+                "chart-solo",
+                "alerta-solo"
+            ]
+        ]
+    },
+    {
+        "id": "gauge-temp",
+        "type": "ui_gauge",
+        "z": "6e791164e80cc837",
+        "name": " Temperatura (°C)",
+        "group": "group-sensores",
+        "order": 1,
+        "width": "4",
+        "height": "4",
+        "gtype": "gage",
+        "title": "Temperatura",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 50,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1170,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "gauge-umidade-ar",
+        "type": "ui_gauge",
+        "z": "6e791164e80cc837",
+        "name": " Umidade do Ar (%)",
+        "group": "group-sensores",
+        "order": 2,
+        "width": "4",
+        "height": "4",
+        "gtype": "gage",
+        "title": "Umidade do Ar",
+        "label": "%",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1230,
+        "y": 900,
+        "wires": []
+    },
+    {
+        "id": "gauge-solo",
+        "type": "ui_gauge",
+        "z": "6e791164e80cc837",
+        "name": " Umidade do Solo (%)",
+        "group": "group-sensores",
+        "order": 3,
+        "width": "4",
+        "height": "4",
+        "gtype": "gage",
+        "title": "Umidade do Solo",
+        "label": "%",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1220,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "chart-temp",
+        "type": "ui_chart",
+        "z": "6e791164e80cc837",
+        "name": " Gráfico Temperatura",
+        "group": "group-sensores",
+        "order": 4,
+        "width": "6",
+        "height": "4",
+        "label": "Temperatura (°C)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "100",
+        "removeOlderUnit": "3600",
+        "cutout": "",
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#e74c3c",
+            "#2ecc71",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1300,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "chart-solo",
+        "type": "ui_chart",
+        "z": "6e791164e80cc837",
+        "name": " Gráfico Umidade Solo",
+        "group": "group-sensores",
+        "order": 5,
+        "width": "6",
+        "height": "4",
+        "label": "Umidade do Solo (%)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "100",
+        "removeOlderUnit": "3600",
+        "cutout": "",
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#27ae60",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1240,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "inject-openweather",
+        "type": "inject",
+        "z": "6e791164e80cc837",
+        "name": " A cada 10 min",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "600",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 500,
+        "y": 220,
+        "wires": [
+            [
+                "build-openweather-url"
+            ]
+        ]
+    },
+    {
+        "id": "build-openweather-url",
+        "type": "function",
+        "z": "6e791164e80cc837",
+        "name": " Monta URL OpenWeather",
+        "func": "// ⚠️ Substitua pela sua chave em: https://openweathermap.org/api\nconst API_KEY = '8f934874122f6d565868d7bedd0af0db';\nconst CIDADE  = 'Sao Paulo';   // Mude para sua cidade\n\nmsg.url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(CIDADE)}&appid=${API_KEY}&units=metric&lang=pt_br`;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 790,
+        "y": 280,
+        "wires": [
+            [
+                "http-openweather"
+            ]
+        ]
+    },
+    {
+        "id": "http-openweather",
+        "type": "http request",
+        "z": "6e791164e80cc837",
+        "name": " GET OpenWeather",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1070,
+        "y": 520,
+        "wires": [
+            [
+                "parse-openweather"
+            ]
+        ]
+    },
+    {
+        "id": "parse-openweather",
+        "type": "function",
+        "z": "6e791164e80cc837",
+        "name": " Processa resposta OpenWeather",
+        "func": "const dados = msg.payload;\n\nif (dados.cod && dados.cod !== 200) {\n    node.warn('Erro OpenWeather: ' + JSON.stringify(dados));\n    return null;\n}\n\nconst cidade      = dados.name;\nconst descricao   = dados.weather[0].description;\nconst temp_ext    = parseFloat(dados.main.temp.toFixed(1));\nconst umidade_ext = dados.main.humidity;\n\nmsg.payload      = cidade + ': ' + descricao + ' | ' + temp_ext + '°C | Umidade: ' + umidade_ext + '%';\nmsg.temp_ext     = temp_ext;\nmsg.umidade_ext  = umidade_ext;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1360,
+        "y": 580,
+        "wires": [
+            [
+                "texto-clima-ext",
+                "gauge-temp-ext",
+                "gauge-umidade-ext"
+            ]
+        ]
+    },
+    {
+        "id": "texto-clima-ext",
+        "type": "ui_text",
+        "z": "6e791164e80cc837",
+        "group": "group-api",
+        "order": 1,
+        "width": "12",
+        "height": "1",
+        "name": " Texto Clima Externo",
+        "label": "Condição Atual",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 1660,
+        "y": 780,
+        "wires": []
+    },
+    {
+        "id": "gauge-temp-ext",
+        "type": "ui_gauge",
+        "z": "6e791164e80cc837",
+        "name": " Temp. Externa (°C)",
+        "group": "group-api",
+        "order": 2,
+        "width": "4",
+        "height": "4",
+        "gtype": "gage",
+        "title": "Temp. Externa",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": -10,
+        "max": 50,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1650,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "gauge-umidade-ext",
+        "type": "ui_gauge",
+        "z": "6e791164e80cc837",
+        "name": " Umidade Externa (%)",
+        "group": "group-api",
+        "order": 3,
+        "width": "4",
+        "height": "4",
+        "gtype": "gage",
+        "title": "Umidade Ext.",
+        "label": "%",
+        "format": "{{msg.umidade_ext}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1700,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "alerta-temp",
+        "type": "function",
+        "z": "6e791164e80cc837",
+        "name": " Alerta Temperatura",
+        "func": "const temp = msg.temperatura;\nlet alerta = null;\n\nif (temp > 35) {\n    alerta = { payload: `🔴 ALERTA: Temperatura MUITO ALTA (${temp}°C)! Ventile a estufa.`, color: 'red' };\n} else if (temp < 10) {\n    alerta = { payload: `🔵 ALERTA: Temperatura MUITO BAIXA (${temp}°C)! Aqueça a estufa.`, color: 'blue' };\n} else {\n    alerta = { payload: `✅ Temperatura normal: ${temp}°C`, color: 'green' };\n}\n\nreturn alerta;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1570,
+        "y": 420,
+        "wires": [
+            [
+                "notificacao-temp"
+            ]
+        ]
+    },
+    {
+        "id": "alerta-solo",
+        "type": "function",
+        "z": "6e791164e80cc837",
+        "name": " Alerta Solo",
+        "func": "const solo = msg.umidade_solo;\nlet alerta = null;\n\nif (solo < 20) {\n    alerta = { payload: `🔴 ALERTA: Solo MUITO SECO (${solo}%)! Irrigue as plantas.`, color: 'red' };\n} else if (solo > 85) {\n    alerta = { payload: `🔵 ALERTA: Solo ENCHARCADO (${solo}%)! Reduza a irrigação.`, color: 'blue' };\n} else {\n    alerta = { payload: `✅ Umidade do solo adequada: ${solo}%`, color: 'green' };\n}\n\nreturn alerta;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1350,
+        "y": 160,
+        "wires": [
+            [
+                "notificacao-solo"
+            ]
+        ]
+    },
+    {
+        "id": "notificacao-temp",
+        "type": "ui_toast",
+        "z": "6e791164e80cc837",
+        "position": "top right",
+        "displayTime": "5",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": " Toast Temperatura",
+        "x": 1950,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "notificacao-solo",
+        "type": "ui_toast",
+        "z": "6e791164e80cc837",
+        "position": "top right",
+        "displayTime": "5",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": " Toast Solo",
+        "x": 1750,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "insert-mysql",
+        "type": "function",
+        "z": "6e791164e80cc837",
+        "name": " Prepara INSERT MySQL",
+        "func": "msg.topic = \"INSERT INTO leituras_estufa (temperatura, umidade_ar, umidade_solo, timestamp_leitura) VALUES (?, ?, ?, NOW())\";\n\nmsg.payload = [\n    msg.temperatura ||  null,\n    msg.umidade_ar || null,\n    msg.umidade_solo || null\n];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 740,
+        "wires": [
+            [
+                "1c0b52f6b1f61ab6"
+            ]
+        ]
+    },
+    {
+        "id": "debug-mysql",
+        "type": "debug",
+        "z": "6e791164e80cc837",
+        "name": " Debug MySQL",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 740,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "1c0b52f6b1f61ab6",
+        "type": "mysql",
+        "z": "6e791164e80cc837",
+        "mydb": "mysql-db",
+        "name": "",
+        "x": 800,
+        "y": 820,
+        "wires": [
+            [
+                "debug-mysql"
+            ]
+        ]
+    },
+    {
+        "id": "broker-hivemq",
+        "type": "mqtt-broker",
+        "name": "HiveMQ Público",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "nodered-estufa-fiap",
+        "autoConnect": true,
+        "usetls": false,
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "group-sensores",
+        "type": "ui_group",
+        "name": "📊 Sensores da Estufa",
+        "tab": "ui-tab-estufa",
+        "order": 1,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "group-api",
+        "type": "ui_group",
+        "name": "🌤️ Clima Externo (OpenWeather)",
+        "tab": "ui-tab-estufa",
+        "order": 2,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "mysql-db",
+        "type": "MySQLdatabase",
+        "name": "💾 MySQL estufa_db",
+        "host": "localhost",
+        "port": "3306",
+        "db": "estufa_db",
+        "tz": "",
+        "charset": "UTF8"
+    },
+    {
+        "id": "ui-tab-estufa",
+        "type": "ui_tab",
+        "name": "Estufa",
+        "icon": "fa-leaf",
+        "order": 1
+    }
+]

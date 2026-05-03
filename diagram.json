@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "author": "Clayton Alves e Guilherme Sola",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-v1", "id": "esp", "top": 208.48, "left": 43.2, "attrs": {} },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -57.3,
+      "left": 196.2,
+      "attrs": { "temperature": "24.5", "humidity": "62" }
+    },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": -58.9, "left": 57.4, "attrs": {} }
+  ],
+  "connections": [
+    [ "dht1:VCC", "esp:3V3", "red", [] ],
+    [ "dht1:SDA", "esp:D4", "green", [] ],
+    [ "dht1:GND", "esp:GND.1", "black", [] ],
+    [ "pot1:VCC", "esp:3V3", "red", [] ],
+    [ "pot1:SIG", "esp:IO34", "orange", [] ],
+    [ "pot1:GND", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}
