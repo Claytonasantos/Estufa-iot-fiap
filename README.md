@@ -231,7 +231,7 @@ estufa-iot-fiap/
 - Guilherme Sola Garcia — RM 563674  
 - Clayton Alves dos Santos — RM 562285  
 - Turma: ADS — FIAP Paulista  
-- Ano: 2025
+- Ano: 2026
 
 ---
 
